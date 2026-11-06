@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AppScreen } from '../../../components/layout/AppScreen'
 import { fetchSentenceLessons, fetchSentenceTopics, type SentenceLesson, type SentenceTopic } from '../learning.api'
@@ -67,13 +67,15 @@ function Lessons({ topic }: { topic: SentenceTopic }) {
   const [data, setData] = useState<Awaited<ReturnType<typeof fetchSentenceLessons>> | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const navigateBack = useRef(false)
 
   useEffect(() => {
     const controller = new AbortController()
     void fetchSentenceLessons(topic, page, controller.signal).then(rows => {
       if (!controller.signal.aborted) {
         setData(rows)
-        setIndex(0)
+        setIndex(navigateBack.current ? Math.max(0, rows.items.length - 1) : 0)
+        navigateBack.current = false
       }
     }).catch(e => {
       if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Chưa tải được câu mẫu.')
@@ -101,6 +103,7 @@ function Lessons({ topic }: { topic: SentenceTopic }) {
     if (!data) return
     if (index > 0) setIndex(value => value - 1)
     else if (page > 1) {
+      navigateBack.current = true
       setData(null)
       setError('')
       setPage(value => value - 1)
