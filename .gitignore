@@ -4,3 +4,12 @@ replay_pid*.log
 
 # Local planning notes (không commit)
 ai-pipeline/*PLAN*.md
+*.log
+hs_err_pid*
+replay_pid*
+backend/logs/
+backend/*_test_*.db
+.env
+
+hs_err_pid*.log
+replay_pid*.log
