@@ -23,6 +23,15 @@ These images show a recorded prototype session with an isolated sign. The confid
 - **Vietnamese text to signs.** Enter a phrase to view the available sign sequence and its visual playback. [Text-to-sign implementation](android-app/src/features/text-to-sign)
 - **Camera practice.** MediaPipe extracts landmarks on the device. The recognition pipeline uses these features to suggest a supported sign. [Camera screen](android-app/src/features/recognition/pages/SignToTextCameraPage.tsx) · [Model pipeline and evaluation](ai-pipeline/README.md)
 
+## Architecture
+
+The client talks to a FastAPI backend with PostgreSQL and S3-compatible storage; a separate worker processes motion data.
+
+- [Backend architecture and design decisions](backend/README.md#architecture)
+- [Database ERD](docs/erd.md)
+- [API specification](docs/api-spec.md)
+- [Use cases](docs/use-case.md)
+
 ## Team and contributions
 
 | Team member | Contribution |
