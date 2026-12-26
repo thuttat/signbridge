@@ -53,7 +53,12 @@ def redeem_reward(
 ):
     key = clean_key((body.client_request_id if body else None) or idempotency_key)
 
-    user = db.scalar(select(User).where(User.id == current_user.id).with_for_update())
+    user = db.scalar(
+        select(User)
+        .where(User.id == current_user.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
     if user is None:
         raise NotFoundError("User not found")
 
