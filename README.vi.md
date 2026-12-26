@@ -23,6 +23,15 @@ Hai ảnh được ghi lại trong một phiên thử nghiệm nguyên mẫu v�
 - **Văn bản sang ký hiệu.** Nhập cụm từ tiếng Việt để xem chuỗi ký hiệu có dữ liệu và phần minh họa tương ứng. [Mã nguồn luồng chuyển đổi](android-app/src/features/text-to-sign)
 - **Thực hành với camera.** MediaPipe trích xuất các điểm mốc chuyển động trên thiết bị. Bộ nhận diện dùng các đặc trưng này để đề xuất ký hiệu. [Màn hình camera](android-app/src/features/recognition/pages/SignToTextCameraPage.tsx) · [Quy trình và đánh giá mô hình](ai-pipeline/README.md)
 
+## Kiến trúc hệ thống
+
+Ứng dụng giao tiếp với backend FastAPI, dùng PostgreSQL và kho lưu trữ tương thích S3; dữ liệu chuyển động được một worker riêng xử lý.
+
+- [Kiến trúc backend và các quyết định thiết kế](backend/README.md#architecture)
+- [Sơ đồ cơ sở dữ liệu (ERD)](docs/erd.md)
+- [Đặc tả API](docs/api-spec.md)
+- [Use case](docs/use-case.md)
+
 ## Thành viên và phân công
 
 | Thành viên | Phần phụ trách |
