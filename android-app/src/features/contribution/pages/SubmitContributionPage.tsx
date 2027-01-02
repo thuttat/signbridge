@@ -7,7 +7,7 @@ import {
   useState,
   type FormEvent,
 } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
 import { getSigns } from '../../dictionary/catalog.service'
@@ -185,6 +185,15 @@ function ContributionSubmitForm({
     requiredConsentsAccepted,
   )
 
+  // Những điều kiện còn thiếu, hiện ngay cạnh nút để người dùng biết vì sao nút bị khóa.
+  const missing = [
+    !config && 'Chính sách đóng góp chưa tải được (xem thông báo ở đầu trang).',
+    !videoReady && !videoError && 'Video đang được chuẩn bị.',
+    videoError && 'Video không phát được, hãy quay video khác.',
+    !selectedSign && 'Chọn một ký hiệu trong danh sách kết quả ở ô “Video này thể hiện từ hoặc cụm từ nào?”.',
+    config && !requiredConsentsAccepted && 'Đồng ý các mục được ghi “bắt buộc để gửi”.',
+  ].filter((item): item is string => Boolean(item))
+
   useEffect(() => {
     if (!draft || receipt) return
 
@@ -329,7 +338,7 @@ function ContributionSubmitForm({
 
     const timeout = window.setTimeout(() => {
       controller.abort()
-    }, 60_000)
+    }, 5 * 60_000)
 
     try {
       const result = await submitContribution(config, submission, {
@@ -362,13 +371,21 @@ function ContributionSubmitForm({
 
       clearContributionDraft(draft.id)
       setReceipt(result)
-    } catch {
+    } catch (failure) {
       if (controllerRef.current !== controller) return
+
+      const reason = controller.signal.aborted
+        ? 'Gửi video quá thời gian cho phép.'
+        : failure instanceof TypeError
+          ? 'Không kết nối được máy chủ. Hãy kiểm tra mạng.'
+          : failure instanceof Error
+            ? failure.message
+            : 'Chưa gửi được video.'
 
       setState('failed')
       setError(
-        'Chưa xác nhận được kết quả gửi. Không nên ' +
-        'tạo yêu cầu mới cho đến khi xác minh trạng thái trên máy chủ.',
+        `${reason} Bấm “Thử gửi lại” để gửi tiếp đúng lượt này ` +
+        '(không tạo đóng góp trùng).',
       )
     } finally {
       window.clearTimeout(timeout)
@@ -382,7 +399,7 @@ function ContributionSubmitForm({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    if (state !== 'idle') return
+    if (state === 'sending') return
 
     void sendContribution()
   }
@@ -458,7 +475,7 @@ function ContributionSubmitForm({
             className="contribution-back"
             type="button"
             aria-label="Quay lại màn quay video"
-            disabled={locked}
+            disabled={sending}
             onClick={returnToRecording}
           >
             <ChevronLeft size={22} strokeWidth={2.4} />
@@ -490,7 +507,8 @@ function ContributionSubmitForm({
 
               <video
                 ref={videoRef}
-                onLoadedData={() => setVideoReady(true)}
+                // iOS không phát loadeddata khi chỉ preload metadata, nên mở khóa từ loadedmetadata.
+                onLoadedMetadata={() => setVideoReady(true)}
                 controls
                 playsInline
                 preload="metadata"
@@ -840,13 +858,21 @@ function ContributionSubmitForm({
                 </p>
               )}
 
+              {state === 'idle' && missing.length > 0 && (
+                <div className="contribution-missing" role="status">
+                  <strong>Còn thiếu để gửi được:</strong>
+                  <ul>
+                    {missing.map((item) => <li key={item}>{item}</li>)}
+                  </ul>
+                </div>
+              )}
+
               {state === 'failed' ? (
                 <button
                   className="contribution-submit-button"
-                  type="button"
-                  disabled
+                  type="submit"
                 >
-                  Chưa thể thử lại an toàn
+                  Thử gửi lại
                 </button>
               ) : (
                 <button
@@ -863,7 +889,7 @@ function ContributionSubmitForm({
               )}
             </form>
 
-            {state === 'idle' && (
+            {!sending && (
               <div className="contribution-record-actions">
                 <button
                   className="contribution-secondary-button"
@@ -881,6 +907,13 @@ function ContributionSubmitForm({
                   Hủy đóng góp
                 </button>
               </div>
+            )}
+
+            {state === 'failed' && (
+              <p className="contribution-record-note">
+                <Link to="/contribute/history">Xem lịch sử đóng góp</Link>{' '}
+                để kiểm tra trước khi quay video mới.
+              </p>
             )}
 
             <p className="contribution-record-note">

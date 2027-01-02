@@ -1,3 +1,4 @@
+import { getStoredSession } from "../auth/auth.service";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, LayoutGrid, LogOut, Send } from "lucide-react";
 import { useLocation, useParams } from "react-router-dom";
@@ -117,7 +118,7 @@ function PlayerBody({ detail }: { detail: AssignmentDetail }) {
       { go } = useDemoNavigation();
   const { assignmentId: id, questions, attemptsUsed, maxAttempts } = detail,
       attemptNo = attemptsUsed + 1,
-      memberId = user?.memberId ?? "";
+      memberId = getStoredSession()?.user.id ?? user?.memberId ?? "";
   const key = `signbridge:answers:${id}:${attemptNo}`;
   const [answers, setAnswers] = useState(() => readAnswers(key, memberId) ?? {}),
       [step, setStep] = useState(0),

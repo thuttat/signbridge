@@ -151,7 +151,7 @@ export function LoginPage() {
         password,
       })
 
-      const returnPath = getSafeReturnPath(location.state)
+      const returnPath = getSafeReturnPath(location.state ?? { from: new URLSearchParams(location.search).get('next') })
       navigate(
         returnPath === '/home' ? await getLandingPath(session.user.role) : returnPath,
         { replace: true },
@@ -181,7 +181,7 @@ export function LoginPage() {
     try {
       const session = await loginWithGoogle(idToken)
 
-      const returnPath = getSafeReturnPath(location.state)
+      const returnPath = getSafeReturnPath(location.state ?? { from: new URLSearchParams(location.search).get('next') })
       navigate(
         returnPath === '/home' ? await getLandingPath(session.user.role) : returnPath,
         { replace: true },

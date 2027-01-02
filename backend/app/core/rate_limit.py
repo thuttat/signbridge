@@ -52,6 +52,7 @@ def reset_rate_limits() -> None:
 limit_redeem = RateLimiter("rewards:redeem", limit=10, window_seconds=60)
 limit_presign = RateLimiter("contrib:presign", limit=20, window_seconds=60)
 limit_payment = RateLimiter("payment:create", limit=5, window_seconds=60)
+limit_payment_confirm = RateLimiter("payment:confirm", limit=30, window_seconds=60)
 
 
 

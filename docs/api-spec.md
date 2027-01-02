@@ -276,6 +276,7 @@ The Permission column only records the check performed at the route level. Servi
 | POST | `/payment/create` | Logged in | `create_payment_url` |
 | GET | `/payment/status/{order_id}` | Logged in | `payment_status` |
 | GET | `/payment/ipn` | VNPay (signature verification) | `vnpay_ipn` |
+| POST | `/payment/confirm` | Logged in, order owner, VNPay signature | `confirm_payment` |
 
 ## policies
 

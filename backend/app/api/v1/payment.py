@@ -8,12 +8,12 @@ from sqlalchemy.orm import Session
 from app.api.deps import client_info, get_current_user
 from app.core.envelope import success
 from app.core.errors import AppError, ErrorCode, NotFoundError
-from app.core.rate_limit import limit_payment
+from app.core.rate_limit import limit_payment, limit_payment_confirm
 from app.core.security import now_utc
 from app.db.database import get_db
 from app.models.payment import PaymentTransaction
 from app.models.user import User
-from app.schemas.payment import CreatePaymentReq, PaymentCreateOut, PaymentStatusOut, PlanOut
+from app.schemas.payment import ConfirmPaymentReq, CreatePaymentReq, PaymentCreateOut, PaymentStatusOut, PlanOut
 from app.services.entitlements import extend_until
 from app.services.vnpay_service import get_vnpay_url, verify_vnpay_ipn
 from app.services import organizations
@@ -92,15 +92,14 @@ def payment_status(
     ))
 
 
-@router.get("/ipn")
-def vnpay_ipn(request: Request, db: Session = Depends(get_db)):
-    params = dict(request.query_params)
+def _apply_vnpay_result(db: Session, params: dict) -> tuple[str, str, PaymentTransaction | None]:
+    """Xử lý kết quả VNPay đã ký, dùng chung cho IPN và trang trả về. Trả (RspCode, Message, txn)."""
     if not verify_vnpay_ipn(params.copy()):
-        return {"RspCode": "97", "Message": "Invalid Signature"}
+        return "97", "Invalid Signature", None
     try:
         amount = int(params.get("vnp_Amount", "")) // 100
     except ValueError:
-        return {"RspCode": "99", "Message": "Invalid request"}
+        return "99", "Invalid request", None
 
     txn = db.scalar(
         select(PaymentTransaction)
@@ -108,15 +107,17 @@ def vnpay_ipn(request: Request, db: Session = Depends(get_db)):
         .with_for_update()
     )
     if not txn:
-        return {"RspCode": "01", "Message": "Order Not Found"}
+        return "01", "Order Not Found", None
     if txn.amount != amount:
-        return {"RspCode": "04", "Message": "Invalid Amount"}
-    if txn.status != "pending":
-        return {"RspCode": "02", "Message": "Order already confirmed"}
+        return "04", "Invalid Amount", txn
+
+    ok = params.get("vnp_ResponseCode") == "00" and params.get("vnp_TransactionStatus") == "00"
+    # Đơn từng thất bại vẫn được kích hoạt nếu sau đó VNPay báo đã thu tiền.
+    if txn.status == "success" or (txn.status == "failed" and not ok):
+        return "02", "Order already confirmed", txn
 
     txn.vnp_transaction_no = params.get("vnp_TransactionNo")
     txn.vnp_response_code = params.get("vnp_ResponseCode")
-    ok = params.get("vnp_ResponseCode") == "00" and params.get("vnp_TransactionStatus") == "00"
     if ok:
         txn.status, txn.paid_at = "success", now_utc()
         plan = get_plans().get(txn.plan_id)
@@ -129,5 +130,37 @@ def vnpay_ipn(request: Request, db: Session = Depends(get_db)):
             user = db.scalar(select(User).where(User.id == txn.user_id).with_for_update())
             if user is not None:                       # tránh lỗi khi user đã bị xóa
                 user.paid_pro_until = extend_until(user.paid_pro_until, txn.grant_days)
+    else:
+        txn.status = "failed"
     db.commit()
-    return {"RspCode": "00", "Message": "Confirm Success"}
+    return "00", "Confirm Success", txn
+
+
+@router.get("/ipn")
+def vnpay_ipn(request: Request, db: Session = Depends(get_db)):
+    code, message, _ = _apply_vnpay_result(db, dict(request.query_params))
+    return {"RspCode": code, "Message": message}
+
+
+@router.post("/confirm", dependencies=[Depends(limit_payment_confirm)])
+def confirm_payment(body: ConfirmPaymentReq, db: Session = Depends(get_db),
+                    current_user: User = Depends(get_current_user)):
+    """FE gửi lại nguyên tham số VNPay trên URL trả về, phòng khi IPN chậm hoặc không tới được."""
+    params = dict(body.params)
+    if not verify_vnpay_ipn(params.copy()):
+        raise AppError(422, ErrorCode.VALIDATION_ERROR, "Invalid payment signature")
+    # Chỉ chủ đơn hàng được xác nhận.
+    owned = db.scalar(select(PaymentTransaction.id).where(
+        PaymentTransaction.order_id == params.get("vnp_TxnRef"),
+        PaymentTransaction.user_id == current_user.id))
+    if owned is None:
+        raise NotFoundError("Order not found")
+    code, message, txn = _apply_vnpay_result(db, params)
+    if code not in ("00", "02"):
+        raise AppError(422, ErrorCode.VALIDATION_ERROR, message)
+    db.refresh(txn)
+    db.refresh(current_user)
+    return success(PaymentStatusOut(
+        order_id=txn.order_id, status=txn.status, plan_id=txn.plan_id, amount=txn.amount,
+        paid_at=txn.paid_at, paid_pro_until=current_user.paid_pro_until,
+    ))

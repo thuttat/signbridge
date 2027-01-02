@@ -1,3 +1,4 @@
+import { getStoredSession } from "../auth/auth.service";
 import {useEffect, useRef, useState, type ReactNode} from "react";
 import {ChevronDown, LogOut, Settings} from "lucide-react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -32,7 +33,8 @@ export function LearnerB2BLayout({
         pathname.startsWith("/learner/settings") ||
         pathname.startsWith("/settings") ||
         pathname.startsWith("/learner/profile");
-    const learnerName = user?.displayName ?? user?.email ?? "Học viên";
+    const account = getStoredSession()?.user;
+    const learnerName = account?.displayName ?? account?.email ?? user?.displayName ?? user?.email ?? "Học viên";
 
     useEffect(() => {
         setLearnerWorkspaceMode(true);

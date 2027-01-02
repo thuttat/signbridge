@@ -7,8 +7,11 @@ export function OrganizationContact() {
   useEffect(() => {
     const controller = new AbortController()
     void apiRequest<{ contact: string }>('/policies/contribution', { signal: controller.signal, authenticated: false }).then(row => {
-      if (typeof row.contact !== 'string' || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(row.contact.trim())) throw new Error('Contact unavailable')
-      if (!controller.signal.aborted) setContact(row.contact.trim())
+      // EMAIL_FROM ở BE có thể là "SignBridge <support@...>", chỉ lấy phần địa chỉ.
+      const raw = typeof row.contact === 'string' ? row.contact.trim() : ''
+      const address = (/<([^<>]+)>$/.exec(raw)?.[1] ?? raw).trim()
+      if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(address)) throw new Error('Contact unavailable')
+      if (!controller.signal.aborted) setContact(address)
     }).catch(() => { if (!controller.signal.aborted) setFailed(true) })
     return () => controller.abort()
   }, [attempt])
