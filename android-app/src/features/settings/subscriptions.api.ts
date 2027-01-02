@@ -85,7 +85,13 @@ export async function createSubscriptionPayment(planId: string, organizationId?:
   return data
 }
 export async function getPaymentStatus(orderId: string, signal: AbortSignal): Promise<PaymentStatus> {
-  const row = await request<PaymentStatus>(`/payment/status/${encodeURIComponent(orderId)}`, 'GET', undefined, signal)
+  return parsePaymentStatus(orderId, await request<PaymentStatus>(`/payment/status/${encodeURIComponent(orderId)}`, 'GET', undefined, signal))
+}
+// Gửi nguyên tham số VNPay (có chữ ký) để BE tự kiểm tra và kích hoạt khi IPN chậm hoặc không tới.
+export async function confirmPayment(orderId: string, params: Record<string, string>, signal: AbortSignal): Promise<PaymentStatus> {
+  return parsePaymentStatus(orderId, await request<PaymentStatus>('/payment/confirm', 'POST', { params }, signal))
+}
+function parsePaymentStatus(orderId: string, row: PaymentStatus): PaymentStatus {
   if (!row || row.orderId !== orderId || !['pending', 'success', 'failed'].includes(row.status)
     || typeof row.planId !== 'string' || !Number.isSafeInteger(row.amount)
     || (row.paidProUntil !== null && (typeof row.paidProUntil !== 'string' || !Number.isFinite(Date.parse(row.paidProUntil))))) {

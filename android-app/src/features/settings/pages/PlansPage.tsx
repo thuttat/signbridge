@@ -10,7 +10,7 @@ export function PlansPage() {
   const business = params.get('type') === 'business'
   const yearly = params.get('cycle') === 'yearly'
   const { plans, error, loading, retry } = usePlanCatalog()
-  const matching = plans.filter(plan => plan.kind === (business ? 'organization' : 'individual') && (yearly ? plan.days >= 300 : plan.days < 300))
+  const matching = plans.filter(plan => plan.kind === (business ? 'organization' : 'individual') && (business || (yearly ? plan.days >= 300 : plan.days < 300)))
   function select(key: string, value: string) {
     setParams(current => { const next = new URLSearchParams(current); next.set(key, value); return next }, { replace: true })
   }
@@ -24,10 +24,10 @@ export function PlansPage() {
       <button type="button" aria-pressed={!business} onClick={() => select('type', 'personal')}>Cá nhân</button>
       <button type="button" aria-pressed={business} onClick={() => select('type', 'business')}>Doanh nghiệp</button>
     </nav>
-    <div className="plans-cycle" role="group" aria-label="Thời hạn gói">
+    {!business && <div className="plans-cycle" role="group" aria-label="Thời hạn gói">
       <button type="button" aria-pressed={!yearly} onClick={() => select('cycle', 'monthly')}>Theo tháng</button>
       <button type="button" aria-pressed={yearly} onClick={() => select('cycle', 'yearly')}>Theo năm</button>
-    </div>
+    </div>}
     {loading && <p role="status" className="plans-message">Đang tải các gói…</p>}
     {error && <section role="alert" className="plans-message"><h2>Chưa tải được gói nâng cấp</h2><p>{error}</p><button className="plans-secondary" onClick={retry}>Thử lại</button></section>}
     <div className="plans-grid">
@@ -36,13 +36,13 @@ export function PlansPage() {
       </article>}
       {!loading && !error && matching.map(plan => <article className="plans-card plans-card--featured" key={plan.id}>
         <span className="plan-badge">{business ? 'Dành cho đội ngũ' : 'Học nhiều hơn'}</span><h2>{displayPlanName(plan)}</h2>
-        <p>{business ? 'Học ký hiệu cùng tổ chức của bạn.' : 'Mở rộng nội dung học và luyện tập.'}</p>
+        <p>{!business ? 'Mở rộng nội dung học và luyện tập.' : plan.selfServe ? 'Thanh toán trực tuyến qua VNPay.' : 'Ký hợp đồng với SignBridge, không thanh toán trực tuyến.'}</p>
         <p className="plan-price">{formatPlanPrice(plan)}<small> / {planPeriod(plan)}</small></p>
         <Link className="plans-primary" to={`/plans/checkout?plan=${encodeURIComponent(plan.id)}`}>{plan.selfServe ? 'Chọn gói' : 'Xem gói hợp đồng'}<ArrowRight size={17} /></Link>
         <ul className="plans-benefits"><li><Check size={17} aria-hidden="true" />{business ? 'Quyền học dành cho thành viên tổ chức' : 'Thêm chủ đề học và luyện tập'}</li><li><Check size={17} aria-hidden="true" />{plan.seatLimit !== null ? `Tối đa ${plan.seatLimit} học viên` : business ? 'Quy mô theo hợp đồng' : 'Sử dụng trên tài khoản cá nhân'}</li><li><Check size={17} aria-hidden="true" />Không tự động gia hạn</li></ul>
       </article>)}
     </div>
-    {!loading && !error && !matching.length && <p className="plans-message" role="status">Chưa có gói {business ? 'doanh nghiệp' : 'cá nhân'} theo {yearly ? 'năm' : 'tháng'}. Bạn có thể chọn thời hạn khác.</p>}
+    {!loading && !error && !matching.length && <p className="plans-message" role="status">{business ? 'Chưa có gói doanh nghiệp.' : `Chưa có gói cá nhân theo ${yearly ? 'năm' : 'tháng'}. Bạn có thể chọn thời hạn khác.`}</p>}
     <footer className="plans-footer"><Link className="plans-link" to="/settings/organization">Quản lý tổ chức</Link><span>Giá và thời hạn được xác nhận trước khi thanh toán.</span></footer>
   </div></AppScreen>
 }

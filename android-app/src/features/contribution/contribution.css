@@ -1069,3 +1069,17 @@
 .contribution-history-card__header > div { min-width: 0; overflow-wrap: anywhere; }
 .contribution-consent { font-size: var(--sb-text-body) !important; }
 .contribution-guide-list span { font-size: var(--sb-text-body); }
+
+.contribution-missing {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fff3d0;
+  color: #72551a;
+  line-height: 1.6;
+}
+
+.contribution-missing ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}

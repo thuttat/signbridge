@@ -19,6 +19,10 @@ class CreatePaymentReq(CamelModel):
     organization_id: uuid.UUID | None = Field(default=None)
 
 
+class ConfirmPaymentReq(CamelModel):
+    params: dict[str, str] = Field(min_length=1, max_length=40)
+
+
 class PaymentCreateOut(CamelModel):
     payment_url: str
     order_id: str

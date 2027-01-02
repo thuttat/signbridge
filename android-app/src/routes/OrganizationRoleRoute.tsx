@@ -17,40 +17,19 @@ export function OrganizationRoleRoute({
     const [organization, setOrganization] = useState<MyOrganization | null>()
     const [error, setError] = useState('')
     const [attempt, setAttempt] = useState(0)
-    const allowKey = allow.join(',')
-
     useEffect(() => {
         const controller = new AbortController()
-        const fallbackRole = (allowKey.split(',')[0] || 'teacher') as MyOrganization['role']
-        const fallbackOrg: MyOrganization = {
-            id: 'org-demo',
-            name: 'CLB Ngôn Ngữ Ký Hiệu SOL',
-            role: fallbackRole,
-            seatsUsed: 12,
-            seatLimit: 50,
-            joinCode: 'SOL2026',
-            planId: 'b2b_annual',
-        }
-
         getMyOrganization(controller.signal)
             .then((org) => {
                 if (controller.signal.aborted) return
-                if (!org && import.meta.env.DEV) {
-                    setOrganization(fallbackOrg)
-                    return
-                }
                 setOrganization(org)
             })
             .catch((failure) => {
                 if (controller.signal.aborted) return
-                if (import.meta.env.DEV) {
-                    setOrganization(fallbackOrg)
-                    return
-                }
                 setError(failure instanceof Error ? failure.message : 'Chưa tải được thông tin tổ chức.')
             })
         return () => controller.abort()
-    }, [attempt, allowKey])
+    }, [attempt])
 
     // Admin trung tâm mở cổng giáo viên thì chuyển về phần quản lý lớp của mình.
     if (organization?.role === 'owner' && !allow.includes('owner') && allow.includes('teacher')) {

@@ -21,17 +21,20 @@ def entitlement_for(db: Session, user) -> dict:
 def org_pro_until(db: Session, user_id):
     """Hạn Pro muộn nhất mà user được hưởng nhờ tổ chức (chỉ tính thành viên đang active)."""
     now = now_utc()
-    return db.scalar(
+    query = (
         select(func.max(OrgSubscription.ends_at))
         .join(OrganizationMember, OrganizationMember.organization_id == OrgSubscription.organization_id)
         .where(
             OrganizationMember.user_id == user_id,
             OrganizationMember.status == "active",
             OrgSubscription.status == "active",
-            OrgSubscription.starts_at <= now,
             OrgSubscription.ends_at > now,
         )
     )
+    # Phải có một kỳ đang chạy; hạn trả về tính cả các kỳ đã gia hạn nối tiếp.
+    if db.scalar(query.where(OrgSubscription.starts_at <= now)) is None:
+        return None
+    return db.scalar(query)
 
 
 def active_subscription(db: Session, org_id) -> OrgSubscription | None:

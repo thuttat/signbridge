@@ -35,4 +35,4 @@ def verify_vnpay_ipn(params: dict) -> bool:
     secure_hash = params.pop("vnp_SecureHash", None)
     params.pop("vnp_SecureHashType", None)
     data = {k: v for k, v in params.items() if k.startswith("vnp_")}
-    return hmac.compare_digest(_sign(_build_query(data)), secure_hash or "")
+    return hmac.compare_digest(_sign(_build_query(data)).encode(), (secure_hash or "").lower().encode())

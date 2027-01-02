@@ -77,7 +77,8 @@ export function CompanyDashboard() {
   const total = current?.data?.assignedCount ?? 0
   const percent = (part: number, whole: number) => whole ? Math.round(part * 100 / whole) : 0
   return <>
-    <div className="company-title"><div><h1>Tiến độ học tập</h1><p>{org.name}</p></div>
+    <div className="company-title"><div><h1>Tiến độ học tập</h1><p>{org.name}</p>
+        <p><Link to="/plans?type=business">{org.planId ? 'Xem gói doanh nghiệp' : 'Mua gói cho trung tâm'}</Link></p></div>
       <div className="company-switch" aria-label="Khoảng thời gian">{(['week','month'] as const).map(p =>
         <button key={p} aria-pressed={period === p} onClick={() => setPeriod(p)}>{p === 'week' ? '7 ngày' : '30 ngày'}</button>)}</div></div>
     {current?.error && <p role="alert">{current.error}</p>}

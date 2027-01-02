@@ -1,3 +1,4 @@
+import { getStoredSession } from "../auth/auth.service";
 import { useRef, useState, type ReactNode } from "react";
 import {
     ArrowLeft,
@@ -74,7 +75,7 @@ export function LearnerHome() {
             <div className="learner-hero">
                 <div className="kicker">KHÔNG GIAN HỌC TẬP</div>
                 <h1>Lớp của tôi</h1>
-                <p>Xin chào, {user?.displayName ?? user?.email}. Cùng luyện tập ngôn ngữ ký hiệu!</p>
+                <p>Xin chào, {getStoredSession()?.user.displayName ?? getStoredSession()?.user.email ?? user?.displayName ?? user?.email}. Cùng luyện tập ngôn ngữ ký hiệu!</p>
                 <GraduationCap
                     className="learner-hero-icon"
                     size={78}

@@ -45,7 +45,7 @@ export function uploadPresignedVideo(media: Presign, video: Blob, signal: AbortS
     const xhr = new XMLHttpRequest()
     const abort = () => xhr.abort()
     const finish = (error?: Error) => { signal.removeEventListener('abort', abort); xhr.onload = xhr.onerror = xhr.onabort = xhr.ontimeout = null; xhr.upload.onprogress = null; if (error) reject(error); else resolve() }
-    xhr.open('PUT', url); xhr.timeout = 60_000
+    xhr.open('PUT', url); xhr.timeout = 5 * 60_000
     // Only signed storage headers, never the app's bearer token or cookies.
     for (const [key, value] of Object.entries(media.headers)) {
       if (!/^(content-type|x-amz-[a-z0-9-]+|x-goog-[a-z0-9-]+)$/i.test(key)) { finish(new Error('Header upload không được hỗ trợ.')); return }
