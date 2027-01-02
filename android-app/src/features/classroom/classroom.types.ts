@@ -9,6 +9,8 @@ export interface Member {
   displayName: string | null;
   role: Role;
   status: MemberStatus;
+  /** null: chưa nhận lời mời. */
+  userId?: string | null;
 }
 export interface User extends Member {
   organizationId: string;

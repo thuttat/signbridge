@@ -130,8 +130,8 @@ export function createR04Client(request: Transport) {
                 `${org(o)}/classes`,
                 input,
             ),
-        setClassTeacher: (o: string, c: string, input: { teacherMemberId: string }) =>
-            call<{ classId: string; teacherMemberId: string }>("PATCH", classroom(o, c), input),
+        setClassTeacher: (o: string, c: string, input: { teacherMemberId: string | null }) =>
+            call<{ classId: string; teacherMemberId: string | null }>("PATCH", classroom(o, c), input),
         listEnrollments: (o: string, c: string) =>
             call<Enrollment[]>("GET", `${classroom(o, c)}/enrollments`),
         addEnrollment: (o: string, c: string, input: { memberId: string }) =>

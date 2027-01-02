@@ -10,3 +10,4 @@
 .admin-motion-preview { height: 380px; width: 100%; overflow: hidden; }
 .admin-check { grid-template-columns: auto 1fr; align-items: start; line-height: 1.6; }
 .admin-check input { margin-top: 5px; }
+.company-web .admin-page .plans-primary, .company-web .admin-page [aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: white; }

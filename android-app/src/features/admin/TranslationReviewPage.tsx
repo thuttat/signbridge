@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { AppScreen } from '../../components/layout/AppScreen'
 import { decideTranslationReview, listTranslationReviews, type AdminPage, type TranslationReviewItem } from './admin.api'
 import './admin.css'
 export function TranslationReviewPage() {
@@ -15,12 +13,12 @@ export function TranslationReviewPage() {
     return () => controller.abort()
   }, [status, page, attempt])
   function reload() { setData(null); setError(''); setAttempt(x => x + 1) }
-  return <AppScreen activeNavigation="profile" wide><div className="admin-page"><Link to="/settings">← Tài khoản</Link><h1>Duyệt câu chuyển đổi</h1><p>Chỉ duyệt khi đã kiểm tra nghĩa và cú pháp ký hiệu. Bình chọn không tự trở thành bản dịch chính thức; bản được duyệt áp dụng cho đúng câu này.</p>
+  return <div className="admin-page"><h1>Duyệt câu chuyển đổi</h1><p>Chỉ duyệt khi đã kiểm tra nghĩa và cú pháp ký hiệu. Bình chọn không tự trở thành bản dịch chính thức; bản được duyệt áp dụng cho đúng câu này.</p>
     <label>Trạng thái<select value={status} onChange={e => { setStatus(e.target.value); setPage(1); setData(null); setError('') }}><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Đã từ chối</option></select></label><button className="catalog-button" onClick={reload}>Tải lại</button>
     {error && <p role="alert">{error}</p>}{!data && !error && <p role="status">Đang tải…</p>}{data && !data.items.length && <p>Chưa có đề xuất phù hợp.</p>}
     <div className="admin-grid">{data?.items.map(item => <Review key={`${item.id}:${item.status}:${item.reviewedGloss}`} item={item} onChanged={reload} />)}</div>
     <nav className="composition-actions"><button className="catalog-button" disabled={page === 1} onClick={() => { setData(null); setPage(x => x - 1) }}>Trang trước</button><span>{page}/{Math.max(1, data?.totalPages ?? 1)}</span><button className="catalog-button" disabled={!data || page >= data.totalPages} onClick={() => { setData(null); setPage(x => x + 1) }}>Trang sau</button></nav>
-  </div></AppScreen>
+  </div>
 }
 function Review({ item, onChanged }: { item: TranslationReviewItem; onChanged: () => void }) {
   const [gloss, setGloss] = useState(item.proposedGloss)

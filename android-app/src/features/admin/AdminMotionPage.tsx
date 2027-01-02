@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { AppScreen } from '../../components/layout/AppScreen'
 import { listAdminVideos, listMotionJobs, previewAdminVideo, queueMotionJob, reviewAdminVideo, updateMotionJob, type AdminPage, type AdminVideo, type MotionJob, type MotionJobStatus } from './admin.api'
 import { MotionDraftPreview } from './MotionDraftPreview'
 import './admin.css'
@@ -28,7 +26,7 @@ export function AdminMotionPage() {
   function refresh() { setError(''); setLoading(true); setAttempt(x => x + 1) }
   function filter(action: () => void) { action(); setPage(1); setVideos(null); setJobs(null); setLoading(true); setError('') }
   const total = tab === 'videos' ? videos?.totalPages : jobs?.totalPages
-  return <AppScreen activeNavigation="profile" wide><div className="admin-page"><Link to="/settings">← Tài khoản</Link><header><h1>Video và chuyển động</h1><p>Lọc video, chuyển thành pose và xem thử trước khi công bố trong từ điển.</p></header>
+  return <div className="admin-page"><header><h1>Video và chuyển động</h1><p>Lọc video, chuyển thành pose và xem thử trước khi công bố trong từ điển.</p></header>
     <nav className="plans-switch" aria-label="Quản lý nội dung"><button aria-pressed={tab === 'videos'} onClick={() => filter(() => setTab('videos'))}>Video đóng góp</button><button aria-pressed={tab === 'jobs'} onClick={() => filter(() => setTab('jobs'))}>Hàng đợi motion</button></nav>
     {tab === 'videos' ? <div className="admin-filters"><label>Trạng thái<select value={status} onChange={e => filter(() => setStatus(e.target.value))}><option value="accepted">Đã duyệt</option><option value="uploaded">Chờ duyệt</option><option value="in_review">Đang kiểm định</option><option value="rejected">Đã từ chối</option></select></label><label>Tìm ký hiệu<input value={q} maxLength={120} onChange={e => filter(() => setQ(e.target.value))} /></label><label>Vùng<select value={region} onChange={e => filter(() => setRegion(e.target.value))}><option value="">Tất cả</option><option value="north">Miền Bắc</option><option value="south">Miền Nam</option></select></label></div> : <label>Lọc công việc<select value={jobStatus} onChange={e => filter(() => setJobStatus(e.target.value))}><option value="">Tất cả</option>{Object.entries(labels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>}
     <button className="catalog-button" onClick={refresh}>Tải lại trạng thái</button>
@@ -38,8 +36,8 @@ export function AdminMotionPage() {
     <div className="admin-grid">{tab === 'videos' ? videos?.items.map(row => <Video key={`${row.id}:${row.status}:${row.job?.status}`} row={row} onChanged={refresh} />) : jobs?.items.map(job => <Job key={`${job.id}:${job.status}`} job={job} onChanged={refresh} />)}</div>
     <nav className="composition-actions" aria-label="Phân trang quản trị"><button className="catalog-button" disabled={loading || page <= 1} onClick={() => { setLoading(true); setPage(x => x - 1) }}>Trang trước</button><span>{page}/{Math.max(1, total ?? 1)}</span><button className="catalog-button" disabled={loading || !total || page >= total} onClick={() => { setLoading(true); setPage(x => x + 1) }}>Trang sau</button></nav>
     <details><summary>Vận hành worker</summary><p>Hàng đợi chỉ chạy khi worker chuyển video đang hoạt động trên máy xử lý riêng. Video cần được duyệt và người đóng góp phải đồng ý công bố motion. Kết quả không tự công bố; admin cần xem avatar và kiểm tra tay/nghĩa.</p></details>
-    <Link className="plans-link" to="/admin/organizations">Quản lý hợp đồng tổ chức</Link>
-  </div></AppScreen>
+    
+  </div>
 }
 function Video({ row, onChanged }: { row: AdminVideo; onChanged: () => void }) {
   const [video, setVideo] = useState('')

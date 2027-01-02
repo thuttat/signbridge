@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Mail, MoreHorizontal, Trash2, UserPlus, UsersRound } from "lucide-react";
 import { errorCode, errorText } from "../../classroom/classroom.api";
 import { useApp } from "../../classroom/classroom.app-context";
@@ -17,15 +18,17 @@ import "./Enrollment.css";
 export function Enrollment({
                              classId,
                              onChange,
+                             ownerView,
                            }: {
   classId: string;
   onChange: (n: number) => void;
+  ownerView?: boolean;
 }) {
   const { organizationId } = useCompany(),
       resource = useResource((api) => api.listEnrollments(organizationId, classId), classId);
   return (
       <ResourceView resource={resource}>
-        {(rows) => <Roster initial={rows} classId={classId} onChange={onChange} />}
+        {(rows) => <Roster initial={rows} classId={classId} onChange={onChange} ownerView={ownerView} />}
       </ResourceView>
   );
 }
@@ -33,10 +36,12 @@ function Roster({
                   initial,
                   classId,
                   onChange,
+                  ownerView,
                 }: {
   initial: EnrollmentRow[];
   classId: string;
   onChange: (n: number) => void;
+  ownerView?: boolean;
 }) {
   const { api, report, toast } = useApp(),
       { organizationId } = useCompany();
@@ -159,6 +164,7 @@ function Roster({
             <AddLearnerPanel
                 classId={classId}
                 enrolled={rows}
+                ownerView={ownerView}
                 onClose={() => setPanel(false)}
                 onAdded={(added, done) => {
                   setRows((old) => [...old, ...added]);
@@ -191,7 +197,9 @@ function AddLearnerPanel({
                            enrolled,
                            onClose,
                            onAdded,
+                           ownerView,
                          }: {
+  ownerView?: boolean;
   classId: string;
   enrolled: EnrollmentRow[];
   onClose: () => void;
@@ -286,14 +294,18 @@ function AddLearnerPanel({
                 ) : (
                     <EmptyState
                         title="Không tìm thấy học viên."
-                        text="Chưa có tên trong danh sách công ty? Nhờ quản trị công ty thêm học viên bằng email trước."
+                        text={ownerView ? "Hãy thêm học viên bằng email ở trang Thành viên trước." : "Chưa có tên trong danh sách công ty? Nhờ quản trị công ty thêm học viên bằng email trước."}
                         icon={UsersRound}
-                        action={
+                        action={ownerView ? (
+                          <Link className="button button-secondary" to="/company/members">
+                            Mở trang Thành viên
+                          </Link>
+                        ) : (
                           <a className="button button-secondary" href={ADMIN_CONTACT_LINK}>
                             <Mail size={18} aria-hidden="true" />
                             Liên hệ quản trị công ty
                           </a>
-                        }
+                        )}
                     />
                 );
               }}

@@ -58,4 +58,7 @@
 }
 .company-brand__bridge {
   color: #0fc076;
-}
+}.company-web .company-select { min-height: 42px; max-width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--dark); font: inherit; }
+.company-class-head { display: grid; gap: 12px; padding: 24px; }
+.company-class-head h1, .company-class-head p { margin: 0; }
+@media(max-width:760px) { .company-web aside nav { flex-wrap:wrap; } .company-web aside nav a { white-space:nowrap; } }

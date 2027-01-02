@@ -2,7 +2,6 @@ import { OfflineAssetsPage } from './features/offline/OfflineAssetsPage'
 import { TranslationReviewPage } from './features/admin/TranslationReviewPage'
 import { AdminOrganizationsPage } from './features/admin/AdminOrganizationsPage'
 import { ContributionConsentPage } from './features/contribution/pages/ContributionConsentPage'
-import { StaffRoute } from './features/admin/StaffRoute'
 import { AdminMotionPage } from './features/admin/AdminMotionPage'
 import { PlanCheckoutPage } from './features/settings/pages/PlanCheckoutPage'
 import { SubscriptionSettingsPage } from './features/settings/pages/SubscriptionSettingsPage'
@@ -55,7 +54,11 @@ import { TextToSignFlowLayout } from './features/text-to-sign/pages/TextToSignFl
 import { TextToSignResultPage } from './features/text-to-sign/pages/TextToSignResultPage'
 import { TextToSignInputPage } from './features/text-to-sign/pages/TextToSignInputPage'
 
-import { CompanyPortal } from './features/company/CompanyPortal'
+import { CompanyDashboard, CompanyLayout } from './features/company/CompanyPortal'
+import { CompanyMembers } from './features/company/CompanyMembers'
+import { CompanyClassDetail, CompanyClasses } from './features/company/CompanyClasses'
+import { AcceptInvitationPage } from './features/invitation/AcceptInvitationPage'
+import { AdminLayout } from './features/admin/AdminLayout'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 
 import { AppProvider } from './features/classroom/classroom.context'
@@ -166,13 +169,26 @@ export default function App() {
           />
 
           <Route path="/contribute/:id/consents" element={<ContributionConsentPage />} />
-          <Route path="/review/translations" element={<StaffRoute qa><TranslationReviewPage /></StaffRoute>} />
-          <Route path="/admin/organizations" element={<StaffRoute><AdminOrganizationsPage /></StaffRoute>} />
-          <Route path="/admin/motions" element={<StaffRoute><AdminMotionPage /></StaffRoute>} />
+          <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
+          {/* Quản trị hệ thống */}
+          <Route element={<AdminLayout />}>
+            <Route path="/admin/organizations" element={<AdminOrganizationsPage />} />
+            <Route path="/admin/motions" element={<AdminMotionPage />} />
+          </Route>
+          <Route element={<AdminLayout qa />}>
+            <Route path="/review/translations" element={<TranslationReviewPage />} />
+          </Route>
           <Route path="/plans/checkout" element={<PlanCheckoutPage />} />
           <Route path="/settings/subscription" element={<SubscriptionSettingsPage />} />
-          <Route path="/company" element={<CompanyPortal />} />
-          <Route path="/company/members" element={<CompanyPortal members />} />
+          {/* Quản trị trung tâm */}
+          <Route element={<OrganizationRoleRoute allow={['owner']} title="Quản trị trung tâm" />}>
+            <Route path="/company" element={<CompanyLayout />}>
+              <Route index element={<CompanyDashboard />} />
+              <Route path="members" element={<CompanyMembers />} />
+              <Route path="classes" element={<CompanyClasses />} />
+              <Route path="classes/:classId" element={<CompanyClassDetail />} />
+            </Route>
+          </Route>
           <Route path="/settings/organization" element={<OrganizationSettingsPage />} />
 
           <Route path="/payment-result" element={<PaymentResultPage />} />
@@ -266,7 +282,7 @@ export default function App() {
           />
 
           {/* Cổng Giáo viên (Desktop) */}
-          <Route element={<OrganizationRoleRoute allow={['teacher', 'owner']} title="Cổng giáo viên" />}>
+          <Route element={<OrganizationRoleRoute allow={['teacher']} title="Cổng giáo viên" />}>
             <Route element={<TeacherLayout />}>
               <Route path="/teacher" element={<Navigate to="/teacher/classes" replace />} />
               <Route path="/teacher/classes" element={<TeacherClasses />} />

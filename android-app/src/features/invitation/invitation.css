@@ -1,0 +1,3 @@
+.invitation-page { min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: var(--canvas); }
+.invitation-card { display: grid; gap: 16px; width: min(480px, 100%); padding: 28px; text-align: center; overflow-wrap: anywhere; }
+.invitation-card h1 { margin: 0; font-size: 24px; }
