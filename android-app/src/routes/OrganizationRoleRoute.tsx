@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Outlet } from 'react-router-dom'
+import { Link, Navigate, Outlet } from 'react-router-dom'
 import { getMyOrganization, type MyOrganization } from '../features/settings/subscriptions.api'
 import '../features/company/company.css'
 
@@ -51,6 +51,11 @@ export function OrganizationRoleRoute({
             })
         return () => controller.abort()
     }, [attempt, allowKey])
+
+    // Admin trung tâm mở cổng giáo viên thì chuyển về phần quản lý lớp của mình.
+    if (organization?.role === 'owner' && !allow.includes('owner') && allow.includes('teacher')) {
+        return <Navigate to="/company/classes" replace />
+    }
 
     if (!organization || !allow.includes(organization.role)) {
         return (

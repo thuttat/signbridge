@@ -18,6 +18,7 @@ interface LoginErrors {
 }
 
 const PROTECTED_PATHS = [
+  '/accept-invitation',
   '/home',
   '/admin',
   '/review',
@@ -213,6 +214,13 @@ export function LoginPage() {
           Đăng nhập để tiếp tục kết nối và học ngôn ngữ ký hiệu.
         </p>
       </header>
+
+      {getSafeReturnPath(location.state).startsWith('/accept-invitation') && (
+        <p role="status">
+          Đăng nhập bằng đúng email được mời. Nếu chưa có tài khoản, hãy đăng ký
+          bằng email đó rồi mở lại liên kết trong thư mời.
+        </p>
+      )}
 
       <form
         className="auth-form"

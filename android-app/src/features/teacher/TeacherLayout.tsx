@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useOutletContext } from "react-router-dom";
-import { ChevronDown, Layers3, LogOut } from "lucide-react";
+import { ChevronDown, Layers3 } from "lucide-react";
 import { DesktopPortalLayout } from "../../components/layout/DesktopPortalLayout";
 import { ResourceView, StatusBanner, Toast } from "../../components/b2b-ui/Surface";
 import { TEACHER_PLAN_MESSAGE } from "../../config";
 import { initials } from "../../lib/format";
 import { useApp } from "../classroom/classroom.app-context";
+import { getStoredSession } from "../auth/auth.service";
+import { PortalLogout } from "../auth/components/PortalLogout";
 import { useResource } from "../classroom/classroom.resource";
 import { CompanyContext } from "./teacher.context";
 import type { OrganizationOutletContext } from "../../routes/OrganizationRoleRoute";
@@ -15,13 +17,14 @@ const teacherNav = [{ to: "/teacher/classes", label: "Lớp học", icon: Layers
 
 export function TeacherLayout() {
     const { organization } = useOutletContext<OrganizationOutletContext>();
-    const { user, message, logout, planInactive } = useApp();
+    const { message, planInactive } = useApp();
+    const user = getStoredSession()?.user;
     const { pathname } = useLocation();
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
     const companyResource = useResource((api) => api.getOrganization());
 
-    const teacherName = user?.displayName ?? user?.email ?? "Nguyễn Minh Anh";
+    const teacherName = user?.displayName ?? user?.email ?? "Giáo viên";
 
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -39,12 +42,6 @@ export function TeacherLayout() {
             document.removeEventListener("keydown", handleEscape);
         };
     }, []);
-
-    function handleLogout() {
-        setMenuOpen(false);
-        localStorage.removeItem("signbridge.auth.session");
-        logout();
-    }
 
     const currentSection = pathname.endsWith("/assign")
         ? "Giao bài"
@@ -77,15 +74,7 @@ export function TeacherLayout() {
 
             {menuOpen && (
                 <div className="teacher-account__menu" role="menu">
-                    <button
-                        type="button"
-                        role="menuitem"
-                        className="teacher-account__logout"
-                        onClick={handleLogout}
-                    >
-                        <LogOut size={16} aria-hidden="true" />
-                        Đăng xuất
-                    </button>
+                    <PortalLogout />
                 </div>
             )}
         </div>

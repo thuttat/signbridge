@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { AppScreen } from '../../components/layout/AppScreen'
 import { activateOrganizationContract, listAdminOrganizations, listOrganizationContracts, type AdminOrganization, type AdminPage, type OrganizationContract } from './admin.api'
 import './admin.css'
 
@@ -16,7 +14,7 @@ export function AdminOrganizationsPage() {
     const timer = setTimeout(() => { void listAdminOrganizations(q, page, controller.signal).then(rows => { if (!controller.signal.aborted) setData(rows) }).catch(failure => { if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'Chưa tải được tổ chức.') }) }, 250)
     return () => { clearTimeout(timer); controller.abort() }
   }, [q, page, attempt])
-  return <AppScreen activeNavigation="profile" wide><div className="admin-page"><Link to="/admin/motions">← Quản trị</Link><h1>Hợp đồng tổ chức</h1><p>Chỉ kích hoạt sau khi đã xác nhận hợp đồng và thanh toán theo quy trình của SignBridge.</p>
+  return <div className="admin-page"><h1>Hợp đồng tổ chức</h1><p>Chỉ kích hoạt sau khi đã xác nhận hợp đồng và thanh toán theo quy trình của SignBridge.</p>
     <label>Tìm tổ chức<input value={q} maxLength={120} onChange={e => { setQ(e.target.value); setPage(1); setData(null); setSelected(null); setError('') }} /></label>
     {error && <p role="alert">{error}<button className="catalog-button" onClick={() => { setError(''); setAttempt(x => x + 1) }}>Tải lại</button></p>}
     {!data && !error && <p role="status">Đang tải tổ chức…</p>}
@@ -24,7 +22,7 @@ export function AdminOrganizationsPage() {
     {data && !data.items.length && <p>Không có tổ chức phù hợp.</p>}
     <nav className="composition-actions"><button className="catalog-button" disabled={page <= 1} onClick={() => { setData(null); setPage(x => x - 1) }}>Trang trước</button><span>{page}/{Math.max(1, data?.totalPages ?? 1)}</span><button className="catalog-button" disabled={!data || page >= data.totalPages} onClick={() => { setData(null); setPage(x => x + 1) }}>Trang sau</button></nav>
     {selected && <Contract key={selected.id} organization={selected} />}
-  </div></AppScreen>
+  </div>
 }
 function Contract({ organization }: { organization: AdminOrganization }) {
   const [rows, setRows] = useState<OrganizationContract[] | null>(null)
